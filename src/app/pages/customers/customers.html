@@ -1,0 +1,296 @@
+<section class="customers-page">
+<a routerLink="/" class="back-link">← Dashboard</a>
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">MASTER DATA</p>
+      <h1>Customers</h1>
+      <p class="subtitle">Manage customer records used for shipments.</p>
+    </div>
+    <div class="record-count">{{ customers.length }} records</div>
+  </header>
+
+  <p *ngIf="successMessage" class="message success">{{ successMessage }}</p>
+  <p *ngIf="errorMessage" class="message error">{{ errorMessage }}</p>
+
+  <div class="content-grid">
+    <form class="form-card" (ngSubmit)="saveCustomer()" #customerForm="ngForm">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">{{ editingId ? 'EDIT RECORD' : 'NEW RECORD' }}</p>
+          <h2>{{ editingId ? 'Update customer' : 'Add customer' }}</h2>
+        </div>
+      </div>
+
+      <label>
+        Customer code
+        <input
+          name="customerCode"
+          [(ngModel)]="form.customerCode"
+          required
+          maxlength="30"
+          placeholder="e.g. CUST-001">
+      </label>
+
+      <label>
+        Customer name
+        <input
+          name="name"
+          [(ngModel)]="form.name"
+          required
+          maxlength="120"
+          placeholder="Company or individual name">
+      </label>
+
+      <label>
+        Phone
+        <input
+          name="phone"
+          [(ngModel)]="form.phone"
+          required
+          maxlength="25"
+          placeholder="+91-9000000000">
+      </label>
+
+      <label>
+        Email <span class="optional">(optional)</span>
+        <input
+          name="email"
+          [(ngModel)]="form.email"
+          type="email"
+          maxlength="254"
+          placeholder="name@example.com">
+      </label>
+
+      <label>
+        Customer type
+        <select name="customerType" [(ngModel)]="form.customerType" required>
+          <option value="BUSINESS">Business</option>
+          <option value="INDIVIDUAL">Individual</option>
+        </select>
+      </label>
+
+      <div class="form-actions">
+        <button class="primary-button" type="submit" [disabled]="customerForm.invalid">
+          {{ editingId ? 'Save changes' : 'Add customer' }}
+        </button>
+        <button
+          *ngIf="editingId"
+          class="secondary-button"
+          type="button"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+      </div>
+    </form>
+
+    <section class="list-card">
+      <div class="list-heading">
+        <div>
+          <p class="eyebrow">CUSTOMER DIRECTORY</p>
+          <h2>All customers</h2>
+        </div>
+        <input
+          class="search-input"
+          name="searchText"
+          [(ngModel)]="searchText"
+          placeholder="Search code, name or phone">
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Code / Name</th>
+              <th>Phone</th>
+              <th>Type</th>
+              <th class="actions-heading">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let customer of filteredCustomers">
+              <td>
+                <button class="customer-link" type="button" (click)="showDetails(customer)">
+                  <strong>{{ customer.name }}</strong>
+                  <span>{{ customer.customerCode }}</span>
+                </button>
+              </td>
+              <td>{{ customer.phone }}</td>
+              <td><span class="type-pill">{{ customer.customerType }}</span></td>
+              <td class="row-actions">
+                <button class="text-button" type="button" (click)="editCustomer(customer)">
+                  Edit
+                </button>
+                <button class="delete-button" type="button" (click)="deleteCustomer(customer)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredCustomers.length === 0">
+              <td colspan="4" class="empty-row">No customers match this search.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="details-card" *ngIf="selectedCustomer">
+        <div>
+          <p class="eyebrow">CUSTOMER DETAILS</p>
+          <h3>{{ selectedCustomer.name }}</h3>
+        </div>
+        <dl>
+          <div><dt>Code</dt><dd>{{ selectedCustomer.customerCode }}</dd></div>
+          <div><dt>Phone</dt><dd>{{ selectedCustomer.phone }}</dd></div>
+          <div><dt>Email</dt><dd>{{ selectedCustomer.email || '—' }}</dd></div>
+          <div><dt>Type</dt><dd>{{ selectedCustomer.customerType }}</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+</section><section class="customers-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">MASTER DATA</p>
+      <h1>Customers</h1>
+      <p class="subtitle">Manage customer records used for shipments.</p>
+    </div>
+    <div class="record-count">{{ customers.length }} records</div>
+  </header>
+
+  <p *ngIf="successMessage" class="message success">{{ successMessage }}</p>
+  <p *ngIf="errorMessage" class="message error">{{ errorMessage }}</p>
+
+  <div class="content-grid">
+    <form class="form-card" (ngSubmit)="saveCustomer()" #customerForm="ngForm">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">{{ editingId ? 'EDIT RECORD' : 'NEW RECORD' }}</p>
+          <h2>{{ editingId ? 'Update customer' : 'Add customer' }}</h2>
+        </div>
+      </div>
+
+      <label>
+        Customer code
+        <input
+          name="customerCode"
+          [(ngModel)]="form.customerCode"
+          required
+          maxlength="30"
+          placeholder="e.g. CUST-001">
+      </label>
+
+      <label>
+        Customer name
+        <input
+          name="name"
+          [(ngModel)]="form.name"
+          required
+          maxlength="120"
+          placeholder="Company or individual name">
+      </label>
+
+      <label>
+        Phone
+        <input
+          name="phone"
+          [(ngModel)]="form.phone"
+          required
+          maxlength="25"
+          placeholder="+91-9000000000">
+      </label>
+
+      <label>
+        Email <span class="optional">(optional)</span>
+        <input
+          name="email"
+          [(ngModel)]="form.email"
+          type="email"
+          maxlength="254"
+          placeholder="name@example.com">
+      </label>
+
+      <label>
+        Customer type
+        <select name="customerType" [(ngModel)]="form.customerType" required>
+          <option value="BUSINESS">Business</option>
+          <option value="INDIVIDUAL">Individual</option>
+        </select>
+      </label>
+
+      <div class="form-actions">
+        <button class="primary-button" type="submit" [disabled]="customerForm.invalid">
+          {{ editingId ? 'Save changes' : 'Add customer' }}
+        </button>
+        <button
+          *ngIf="editingId"
+          class="secondary-button"
+          type="button"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+      </div>
+    </form>
+
+    <section class="list-card">
+      <div class="list-heading">
+        <div>
+          <p class="eyebrow">CUSTOMER DIRECTORY</p>
+          <h2>All customers</h2>
+        </div>
+        <input
+          class="search-input"
+          name="searchText"
+          [(ngModel)]="searchText"
+          placeholder="Search code, name or phone">
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Code / Name</th>
+              <th>Phone</th>
+              <th>Type</th>
+              <th class="actions-heading">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let customer of filteredCustomers">
+              <td>
+                <button class="customer-link" type="button" (click)="showDetails(customer)">
+                  <strong>{{ customer.name }}</strong>
+                  <span>{{ customer.customerCode }}</span>
+                </button>
+              </td>
+              <td>{{ customer.phone }}</td>
+              <td><span class="type-pill">{{ customer.customerType }}</span></td>
+              <td class="row-actions">
+                <button class="text-button" type="button" (click)="editCustomer(customer)">
+                  Edit
+                </button>
+                <button class="delete-button" type="button" (click)="deleteCustomer(customer)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredCustomers.length === 0">
+              <td colspan="4" class="empty-row">No customers match this search.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="details-card" *ngIf="selectedCustomer">
+        <div>
+          <p class="eyebrow">CUSTOMER DETAILS</p>
+          <h3>{{ selectedCustomer.name }}</h3>
+        </div>
+        <dl>
+          <div><dt>Code</dt><dd>{{ selectedCustomer.customerCode }}</dd></div>
+          <div><dt>Phone</dt><dd>{{ selectedCustomer.phone }}</dd></div>
+          <div><dt>Email</dt><dd>{{ selectedCustomer.email || '—' }}</dd></div>
+          <div><dt>Type</dt><dd>{{ selectedCustomer.customerType }}</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+</section>

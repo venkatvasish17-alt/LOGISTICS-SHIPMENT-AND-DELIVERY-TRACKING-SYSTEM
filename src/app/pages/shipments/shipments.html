@@ -1,0 +1,303 @@
+<section class="shipments-page">
+  <header class="page-header">
+    <a routerLink="/" class="back-link">← Dashboard</a>
+    <div>
+      <p class="eyebrow">OPERATIONS</p>
+      <h1>Shipments</h1>
+      <p class="subtitle">Register consignments, assign teams, and record milestones.</p>
+    </div>
+    <div class="record-count">{{ shipments.length }} records</div>
+  </header>
+
+  <p *ngIf="successMessage" class="message success">{{ successMessage }}</p>
+  <p *ngIf="errorMessage" class="message error">{{ errorMessage }}</p>
+
+  <div class="content-grid">
+    <form class="form-card" (ngSubmit)="saveShipment()" #shipmentForm="ngForm">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">{{ editingId ? 'EDIT RECORD' : 'NEW RECORD' }}</p>
+          <h2>{{ editingId ? 'Update shipment' : 'Register shipment' }}</h2>
+        </div>
+      </div>
+
+      <label>
+        Tracking number
+        <input
+          name="trackingNumber"
+          [(ngModel)]="form.trackingNumber"
+          required
+          maxlength="40"
+          placeholder="e.g. TRK-10001">
+      </label>
+
+      <label>
+        Customer
+        <select name="customerId" [(ngModel)]="form.customerId" required>
+          <option [ngValue]="null">Select customer</option>
+          <option *ngFor="let customer of customers" [ngValue]="customer.customerId">
+            {{ customer.name }} ({{ customer.customerCode }})
+          </option>
+        </select>
+      </label>
+
+      <label>
+        Origin hub
+        <select name="originHubId" [(ngModel)]="form.originHubId" required>
+          <option [ngValue]="null">Select hub</option>
+          <option *ngFor="let hub of hubs" [ngValue]="hub.hubId">
+            {{ hub.hubName }} — {{ hub.city }}
+          </option>
+        </select>
+      </label>
+
+      <label>
+        Assign driver <span class="optional">(optional)</span>
+        <select name="driverId" [(ngModel)]="form.driverId">
+          <option [ngValue]="null">Unassigned</option>
+          <option *ngFor="let driver of drivers" [ngValue]="driver.driverId">
+            {{ driver.fullName }} — {{ driver.availabilityStatus }}
+          </option>
+        </select>
+      </label>
+
+      <label>
+        Destination address
+        <input
+          name="destinationAddress"
+          [(ngModel)]="form.destinationAddress"
+          required
+          maxlength="255"
+          placeholder="Street address">
+      </label>
+
+      <label>
+        Destination city
+        <input
+          name="destinationCity"
+          [(ngModel)]="form.destinationCity"
+          required
+          maxlength="100"
+          placeholder="City">
+      </label>
+
+      <label>
+        Expected delivery date
+        <input
+          name="expectedDeliveryDate"
+          [(ngModel)]="form.expectedDeliveryDate"
+          type="date"
+          required>
+      </label>
+
+      <label>
+        Weight (kg)
+        <input
+          name="weight"
+          [(ngModel)]="form.weight"
+          type="number"
+          min="0.01"
+          step="0.01"
+          required>
+      </label>
+
+      <div class="form-actions">
+        <button class="primary-button" type="submit" [disabled]="shipmentForm.invalid">
+          {{ editingId ? 'Save changes' : 'Register shipment' }}
+        </button>
+        <button
+          *ngIf="editingId"
+          class="secondary-button"
+          type="button"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+      </div>
+    </form>
+
+    <section class="list-card">
+      <div class="list-heading">
+        <div>
+          <p class="eyebrow">CONSIGNMENT REGISTER</p>
+          <h2>All shipments</h2>
+        </div>
+
+        <div class="filters">
+          <input
+            type="date"
+            name="dateFrom"
+            [(ngModel)]="dateFrom"
+            aria-label="Expected date from">
+
+          <input
+            type="date"
+            name="dateTo"
+            [(ngModel)]="dateTo"
+            aria-label="Expected date to">
+
+          <input
+            class="search-input"
+            name="searchText"
+            [(ngModel)]="searchText"
+            placeholder="Search tracking, city, customer">
+
+          <select name="statusFilter" [(ngModel)]="statusFilter">
+            <option value="">All statuses</option>
+            <option value="REGISTERED">Registered</option>
+            <option value="PICKED_UP">Picked up</option>
+            <option value="IN_TRANSIT">In transit</option>
+            <option value="OUT_FOR_DELIVERY">Out for delivery</option>
+            <option value="DELIVERED">Delivered</option>
+            <option value="EXCEPTION">Exception</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Tracking number</th>
+              <th>Customer</th>
+              <th>Destination</th>
+              <th>Expected</th>
+              <th>Status</th>
+              <th class="actions-heading">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let shipment of filteredShipments">
+              <td>
+                <strong class="tracking-number">{{ shipment.trackingNumber }}</strong>
+              </td>
+              <td>{{ shipment.customer?.name || '—' }}</td>
+              <td>{{ shipment.destinationCity }}</td>
+              <td>{{ shipment.expectedDeliveryDate | date:'mediumDate' }}</td>
+              <td><span class="status-pill">{{ shipment.shipmentStatus }}</span></td>
+              <td class="row-actions">
+                <button class="text-button" type="button" (click)="openTimeline(shipment)">
+                  Timeline
+                </button>
+                <button class="text-button" type="button" (click)="editShipment(shipment)">
+                  Edit
+                </button>
+                <button class="delete-button" type="button" (click)="deleteShipment(shipment)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredShipments.length === 0">
+              <td colspan="6" class="empty-row">No shipments match these filters.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="timeline-card" *ngIf="selectedShipment">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">SHIPMENT HISTORY</p>
+            <h2>{{ selectedShipment.trackingNumber }}</h2>
+          </div>
+          <button
+            class="secondary-button"
+            type="button"
+            (click)="selectedShipment = null">
+            Close
+          </button>
+        </div>
+
+        <div class="timeline-list" *ngIf="timeline.length > 0">
+          <article class="timeline-event" *ngFor="let event of timeline">
+            <span class="timeline-dot"></span>
+            <div>
+              <strong>{{ event.eventStatus }}</strong>
+              <p>{{ event.eventDateTime | date:'medium' }} · {{ event.updatedBy }}</p>
+              <span>{{ event.remarks || 'No remarks' }}</span>
+              <button
+                class="text-button"
+                type="button"
+                (click)="editEvent(event)">
+                Correct
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <p *ngIf="timeline.length === 0" class="empty-row">
+          No tracking events have been recorded yet.
+        </p>
+
+        <form class="event-form" (ngSubmit)="saveEvent()" #eventFormRef="ngForm">
+          <h3>{{ editingEventId ? 'Correct tracking event' : 'Record milestone' }}</h3>
+
+          <p *ngIf="editingEventId" class="correction-note">
+            Enter the correction reason in Remarks before saving.
+          </p>
+
+          <label>
+            Status
+            <select name="eventStatus" [(ngModel)]="eventForm.eventStatus" required>
+              <option value="PICKED_UP">Picked up</option>
+              <option value="IN_TRANSIT">In transit</option>
+              <option value="OUT_FOR_DELIVERY">Out for delivery</option>
+              <option value="DELIVERED">Delivered</option>
+              <option value="EXCEPTION">Exception</option>
+            </select>
+          </label>
+
+          <label>
+            Event date and time
+            <input
+              name="eventDateTime"
+              [(ngModel)]="eventForm.eventDateTime"
+              type="datetime-local"
+              required>
+          </label>
+
+          <label>
+            Hub <span class="optional">(optional)</span>
+            <select name="eventHubId" [(ngModel)]="eventForm.hubId">
+              <option [ngValue]="null">No hub selected</option>
+              <option *ngFor="let hub of hubs" [ngValue]="hub.hubId">
+                {{ hub.hubName }}
+              </option>
+            </select>
+          </label>
+
+          <label>
+            Updated by
+            <input
+              name="updatedBy"
+              [(ngModel)]="eventForm.updatedBy"
+              required
+              maxlength="120">
+          </label>
+
+          <label>
+            Remarks
+            <span *ngIf="!editingEventId" class="optional">(optional)</span>
+            <span *ngIf="editingEventId" class="required-note">(required for correction)</span>
+            <input
+              name="remarks"
+              [(ngModel)]="eventForm.remarks"
+              maxlength="1000"
+              [required]="editingEventId !== null">
+          </label>
+
+          <button class="primary-button" type="submit" [disabled]="eventFormRef.invalid">
+            {{ editingEventId ? 'Save correction' : 'Record event' }}
+          </button>
+
+          <button
+            *ngIf="editingEventId"
+            class="secondary-button"
+            type="button"
+            (click)="cancelEventEdit()">
+            Cancel correction
+          </button>
+        </form>
+      </section>
+    </section>
+  </div>
+</section>

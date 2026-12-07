@@ -1,0 +1,164 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #1f2937;
+  font-family: Arial, sans-serif;
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: #f4f6f9;
+}
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  padding: 24px 16px;
+  background: #172b4d;
+  color: white;
+}
+
+.brand {
+  margin-bottom: 32px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sidebar nav {
+  display: grid;
+  gap: 8px;
+}
+
+.sidebar a {
+  padding: 12px;
+  border-radius: 8px;
+  color: #dbe5f2;
+  text-decoration: none;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+  background: #29466f;
+  color: white;
+}
+
+.main-content {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.page-header,
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-header h1 {
+  margin: 6px 0;
+  font-size: 30px;
+}
+
+.eyebrow {
+  color: #63728a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(140px, 1fr));
+  gap: 16px;
+  margin: 28px 0;
+}
+
+.metric-card,
+.panel {
+  padding: 20px;
+  border: 1px solid #e1e6ee;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 3px 12px #172b4d0a;
+}
+
+.metric-card span,
+.metric-card small {
+  display: block;
+  color: #63728a;
+}
+
+.metric-card strong {
+  display: block;
+  margin: 12px 0 4px;
+  font-size: 30px;
+}
+
+.panel {
+  margin-top: 20px;
+}
+
+.status-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.status-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px;
+  border-radius: 8px;
+  background: #f4f6f9;
+}
+
+.error-message {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #a52828;
+}
+
+.empty-state {
+  padding: 20px 0;
+  color: #63728a;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid #e1e6ee;
+  text-align: left;
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    width: 170px;
+  }
+
+  .main-content {
+    padding: 20px 14px;
+  }
+
+  .metric-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .status-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}

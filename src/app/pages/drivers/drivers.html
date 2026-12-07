@@ -1,0 +1,139 @@
+<section class="drivers-page">
+  <header class="page-header">
+    <a routerLink="/" class="back-link">← Dashboard</a>
+
+    <div>
+      <p class="eyebrow">MASTER DATA</p>
+      <h1>Drivers</h1>
+      <p class="subtitle">Manage driver details and availability.</p>
+    </div>
+
+    <div class="record-count">{{ drivers.length }} records</div>
+  </header>
+
+  <p *ngIf="successMessage" class="message success">{{ successMessage }}</p>
+  <p *ngIf="errorMessage" class="message error">{{ errorMessage }}</p>
+
+  <div class="content-grid">
+    <form class="form-card" (ngSubmit)="saveDriver()" #driverForm="ngForm">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">{{ editingId ? 'EDIT RECORD' : 'NEW RECORD' }}</p>
+          <h2>{{ editingId ? 'Update driver' : 'Add driver' }}</h2>
+        </div>
+      </div>
+
+      <label>
+        Driver code
+        <input
+          name="driverCode"
+          [(ngModel)]="form.driverCode"
+          required
+          maxlength="30"
+          placeholder="e.g. DRV-001">
+      </label>
+
+      <label>
+        Full name
+        <input
+          name="fullName"
+          [(ngModel)]="form.fullName"
+          required
+          maxlength="120"
+          placeholder="Driver name">
+      </label>
+
+      <label>
+        Phone
+        <input
+          name="phone"
+          [(ngModel)]="form.phone"
+          required
+          maxlength="25"
+          placeholder="+91-9000000000">
+      </label>
+
+      <label>
+        Licence number
+        <input
+          name="licenceNumber"
+          [(ngModel)]="form.licenceNumber"
+          required
+          maxlength="50"
+          placeholder="Driving licence number">
+      </label>
+
+      <label>
+        Availability
+        <select name="availabilityStatus" [(ngModel)]="form.availabilityStatus" required>
+          <option value="AVAILABLE">Available</option>
+          <option value="UNAVAILABLE">Unavailable</option>
+          <option value="ON_LEAVE">On leave</option>
+        </select>
+      </label>
+
+      <div class="form-actions">
+        <button class="primary-button" type="submit" [disabled]="driverForm.invalid">
+          {{ editingId ? 'Save changes' : 'Add driver' }}
+        </button>
+        <button
+          *ngIf="editingId"
+          class="secondary-button"
+          type="button"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+      </div>
+    </form>
+
+    <section class="list-card">
+      <div class="list-heading">
+        <div>
+          <p class="eyebrow">DRIVER DIRECTORY</p>
+          <h2>All drivers</h2>
+        </div>
+        <input
+          class="search-input"
+          name="searchText"
+          [(ngModel)]="searchText"
+          placeholder="Search code, name or licence">
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Code / Name</th>
+              <th>Phone</th>
+              <th>Licence</th>
+              <th>Availability</th>
+              <th class="actions-heading">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let driver of filteredDrivers">
+              <td>
+                <strong>{{ driver.fullName }}</strong>
+                <span class="secondary-text">{{ driver.driverCode }}</span>
+              </td>
+              <td>{{ driver.phone }}</td>
+              <td>{{ driver.licenceNumber }}</td>
+              <td><span class="status-pill">{{ driver.availabilityStatus }}</span></td>
+              <td class="row-actions">
+                <button class="text-button" type="button" (click)="editDriver(driver)">
+                  Edit
+                </button>
+                <button class="delete-button" type="button" (click)="deleteDriver(driver)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredDrivers.length === 0">
+              <td colspan="5" class="empty-row">No drivers match this search.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>

@@ -1,0 +1,151 @@
+<section class="hubs-page">
+  <header class="page-header">
+    <a routerLink="/" class="back-link">← Dashboard</a>
+
+    <div>
+      <p class="eyebrow">MASTER DATA</p>
+      <h1>Hubs</h1>
+      <p class="subtitle">Manage shipment origin and handling hubs.</p>
+    </div>
+
+    <div class="record-count">{{ hubs.length }} records</div>
+  </header>
+
+  <p *ngIf="successMessage" class="message success">{{ successMessage }}</p>
+  <p *ngIf="errorMessage" class="message error">{{ errorMessage }}</p>
+
+  <div class="content-grid">
+    <form class="form-card" (ngSubmit)="saveHub()" #hubForm="ngForm">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">{{ editingId ? 'EDIT RECORD' : 'NEW RECORD' }}</p>
+          <h2>{{ editingId ? 'Update hub' : 'Add hub' }}</h2>
+        </div>
+      </div>
+
+      <label>
+        Hub code
+        <input
+          name="hubCode"
+          [(ngModel)]="form.hubCode"
+          required
+          maxlength="30"
+          placeholder="e.g. HUB-001">
+      </label>
+
+      <label>
+        Hub name
+        <input
+          name="hubName"
+          [(ngModel)]="form.hubName"
+          required
+          maxlength="120"
+          placeholder="Hub name">
+      </label>
+
+      <label>
+        City
+        <input
+          name="city"
+          [(ngModel)]="form.city"
+          required
+          maxlength="100"
+          placeholder="City">
+      </label>
+
+      <label>
+        Address
+        <input
+          name="address"
+          [(ngModel)]="form.address"
+          required
+          maxlength="255"
+          placeholder="Street address">
+      </label>
+
+      <label>
+        Contact number
+        <input
+          name="contactNumber"
+          [(ngModel)]="form.contactNumber"
+          required
+          maxlength="25"
+          placeholder="+91-9000000000">
+      </label>
+
+      <div class="form-actions">
+        <button class="primary-button" type="submit" [disabled]="hubForm.invalid">
+          {{ editingId ? 'Save changes' : 'Add hub' }}
+        </button>
+        <button
+          *ngIf="editingId"
+          class="secondary-button"
+          type="button"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+      </div>
+    </form>
+
+    <section class="list-card">
+      <div class="list-heading">
+        <div>
+          <p class="eyebrow">HUB DIRECTORY</p>
+          <h2>All hubs</h2>
+        </div>
+        <input
+          class="search-input"
+          name="searchText"
+          [(ngModel)]="searchText"
+          placeholder="Search code, hub or city">
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Hub / Code</th>
+              <th>City</th>
+              <th>Contact</th>
+              <th class="actions-heading">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let hub of filteredHubs">
+              <td>
+                <button class="hub-link" type="button" (click)="showDetails(hub)">
+                  <strong>{{ hub.hubName }}</strong>
+                  <span>{{ hub.hubCode }}</span>
+                </button>
+              </td>
+              <td>{{ hub.city }}</td>
+              <td>{{ hub.contactNumber }}</td>
+              <td class="row-actions">
+                <button class="text-button" type="button" (click)="editHub(hub)">
+                  Edit
+                </button>
+                <button class="delete-button" type="button" (click)="deleteHub(hub)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredHubs.length === 0">
+              <td colspan="4" class="empty-row">No hubs match this search.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="details-card" *ngIf="selectedHub">
+        <p class="eyebrow">HUB DETAILS</p>
+        <h3>{{ selectedHub.hubName }}</h3>
+        <dl>
+          <div><dt>Code</dt><dd>{{ selectedHub.hubCode }}</dd></div>
+          <div><dt>City</dt><dd>{{ selectedHub.city }}</dd></div>
+          <div><dt>Address</dt><dd>{{ selectedHub.address }}</dd></div>
+          <div><dt>Contact</dt><dd>{{ selectedHub.contactNumber }}</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+</section>

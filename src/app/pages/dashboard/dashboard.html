@@ -1,0 +1,116 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div>
+        <strong>Shipments</strong>
+        <span>Operations</span>
+      </div>
+    </div>
+
+    <nav class="navigation">
+      <a class="nav-item" routerLink="/" routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+      <a class="nav-item" routerLink="/shipments" routerLinkActive="active">Shipments</a>
+      <a class="nav-item" routerLink="/customers" routerLinkActive="active">Customers</a>
+      <a class="nav-item" routerLink="/drivers" routerLinkActive="active">Drivers</a>
+      <a class="nav-item" routerLink="/hubs" routerLinkActive="active">Hubs</a>
+    </nav>
+
+    <div class="sidebar-note">
+      <span class="online-dot"></span>
+      Connected to operations API
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">SHIPMENT OPERATIONS</p>
+        <h1>Logistics dashboard</h1>
+      </div>
+      <div class="today">{{ today | date:'fullDate' }}</div>
+    </header>
+
+    <p *ngIf="errorMessage" class="error-message">{{ errorMessage }}</p>
+    <p *ngIf="loading" class="loading-message">Loading dashboard data…</p>
+
+    <section class="metric-grid">
+      <article class="metric-card">
+        <span class="metric-label">Total shipments</span>
+        <strong>{{ summary?.totalShipments ?? 0 }}</strong>
+        <span class="metric-footnote">All registered shipments</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">In transit</span>
+        <strong>{{ getStatusCount('IN_TRANSIT') }}</strong>
+        <span class="metric-footnote">Moving between hubs</span>
+      </article>
+      <article class="metric-card alert-card">
+        <span class="metric-label">Overdue</span>
+        <strong>{{ summary?.overdueCount ?? 0 }}</strong>
+        <span class="metric-footnote">Past expected delivery date</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Delivered</span>
+        <strong>{{ summary?.deliveredCount ?? 0 }}</strong>
+        <span class="metric-footnote">Completed shipments</span>
+      </article>
+    </section>
+
+    <section class="panel status-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">CURRENT WORKLOAD</p>
+          <h2>Shipments by status</h2>
+        </div>
+      </div>
+
+      <div class="status-list">
+        <div class="status-item"><span class="status-dot registered"></span><span>Registered</span><strong>{{ getStatusCount('REGISTERED') }}</strong></div>
+        <div class="status-item"><span class="status-dot picked-up"></span><span>Picked up</span><strong>{{ getStatusCount('PICKED_UP') }}</strong></div>
+        <div class="status-item"><span class="status-dot transit"></span><span>In transit</span><strong>{{ getStatusCount('IN_TRANSIT') }}</strong></div>
+        <div class="status-item"><span class="status-dot delivery"></span><span>Out for delivery</span><strong>{{ getStatusCount('OUT_FOR_DELIVERY') }}</strong></div>
+        <div class="status-item"><span class="status-dot delivered"></span><span>Delivered</span><strong>{{ getStatusCount('DELIVERED') }}</strong></div>
+        <div class="status-item"><span class="status-dot exception"></span><span>Exception</span><strong>{{ getStatusCount('EXCEPTION') }}</strong></div>
+      </div>
+    </section>
+
+    <section class="panel overdue-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">NEEDS ATTENTION</p>
+          <h2>Overdue shipments</h2>
+        </div>
+        <span class="count-badge">{{ overdueShipments.length }} shipments</span>
+      </div>
+
+      <div class="empty-state" *ngIf="!loading && overdueShipments.length === 0">
+        No overdue shipments. You’re all caught up.
+      </div>
+
+      <div class="table-wrapper" *ngIf="overdueShipments.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>Tracking number</th>
+              <th>Customer</th>
+              <th>Destination</th>
+              <th>Expected date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let shipment of overdueShipments">
+              <td class="tracking-number">{{ shipment.trackingNumber }}</td>
+              <td>{{ shipment.customer?.name || '—' }}</td>
+              <td>{{ shipment.destinationCity }}</td>
+              <td>{{ shipment.expectedDeliveryDate | date:'mediumDate' }}</td>
+              <td><span class="status-pill">{{ shipment.shipmentStatus }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
